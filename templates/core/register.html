@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncSphere — Create Account</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="auth-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-mark"><span>S</span></div>
+        <span class="logo-text">SyncSphere</span>
+      </div>
+      <h1 class="auth-heading">Get started</h1>
+      <p class="auth-sub">Create your account to collaborate</p>
+      {% if messages %}
+        {% for message in messages %}
+        <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <form method="POST" class="auth-form">
+        {% csrf_token %}
+        <div class="field">
+          <label>Display Name</label>
+          <input type="text" name="display_name" placeholder="Jane Doe" required />
+        </div>
+        <div class="field">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="janedoe" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="jane@example.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="••••••••" required autocomplete="new-password" />
+        </div>
+        <button type="submit" class="auth-btn">Create Account <span>→</span></button>
+      </form>
+      <p class="auth-footer">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+    </div>
+  </div>
+</body>
+</html>

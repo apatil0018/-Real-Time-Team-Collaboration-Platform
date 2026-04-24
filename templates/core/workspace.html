@@ -1,0 +1,205 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ workspace.name }} — SyncSphere</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/workspace.css' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="workspace-body">
+
+<div class="ws-shell">
+
+  <!-- LEFT: Channel Sidebar -->
+  <aside class="ws-sidebar">
+    <a href="{% url 'dashboard' %}" class="ws-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </a>
+    <div class="ws-sidebar-header">
+      <span class="ws-icon-lg">{{ workspace.icon }}</span>
+      <div>
+        <h2 class="ws-title">{{ workspace.name }}</h2>
+        <span class="ws-member-count">{{ members.count }} members</span>
+      </div>
+    </div>
+
+    <div class="channel-section">
+      <div class="section-head">
+        <span>Channels</span>
+        <button class="add-btn" id="openAddChannel" title="Add channel">+</button>
+      </div>
+      <div class="channel-list" id="channelList">
+        {% for ch in channels %}
+        <button class="channel-item {% if forloop.first %}active{% endif %}"
+                data-channel-id="{{ ch.id }}"
+                data-channel-name="{{ ch.name }}">
+          <span class="ch-hash">#</span>
+          <span class="ch-name">{{ ch.name }}</span>
+          <span class="ch-count">{{ ch.msg_count }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="member-section">
+      <div class="section-head"><span>Members</span></div>
+      <div class="member-list">
+        {% for m in members %}
+        <div class="member-item">
+          <div class="member-avatar" style="background:{{ m.user.avatar_color }}">
+            {{ m.user.get_initials }}
+            <span class="status-dot {{ m.user.status }}"></span>
+          </div>
+          <div class="member-info">
+            <span class="member-name">{{ m.user.get_display_name }}</span>
+            <span class="member-role">{{ m.role }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER: Chat Panel -->
+  <section class="chat-panel" id="chatPanel">
+    <div class="chat-header" id="chatHeader">
+      <div class="chat-header-left">
+        <span class="chat-hash">#</span>
+        <span class="chat-channel-name" id="currentChannelName">
+          {% if active_channel %}{{ active_channel.name }}{% else %}general{% endif %}
+        </span>
+      </div>
+      <div class="chat-header-right">
+        <button class="header-btn" id="toggleTasks" title="Toggle tasks panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Tasks
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-welcome">
+        <div class="welcome-icon">#</div>
+        <h3>Welcome to #<span id="welcomeChannel">{{ active_channel.name|default:"general" }}</span></h3>
+        <p>This is the beginning of the channel. Say hello!</p>
+      </div>
+      <!-- messages injected by JS -->
+    </div>
+
+    <div class="typing-indicator" id="typingIndicator"></div>
+
+    <div class="chat-input-wrap">
+      <div class="chat-input-bar">
+        <button class="input-btn emoji-btn" id="emojiBtn" title="Emoji">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </button>
+        <div class="emoji-picker" id="emojiPicker">
+          {% for emoji in "😀 😂 😍 🔥 👍 🎉 💯 🚀 ❤️ 😢 🤔 👀 💪 🙌 ✅ 🎯" %}
+          <button class="ep-emoji" data-emoji="{{ emoji }}">{{ emoji }}</button>
+          {% endfor %}
+        </div>
+        <input class="chat-input" id="chatInput"
+               placeholder="Message #{{ active_channel.name|default:'general' }}"
+               autocomplete="off" maxlength="2000" />
+        <button class="send-btn" id="sendBtn" title="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Tasks Panel -->
+  <aside class="tasks-panel" id="tasksPanel">
+    <div class="tasks-header">
+      <h3>Tasks</h3>
+      <button class="btn-sm accent" id="openAddTask">+ Add Task</button>
+    </div>
+
+    <div class="kanban" id="kanban">
+      {% for status, label in task_statuses %}
+      <div class="kanban-col" data-status="{{ status }}">
+        <div class="kanban-col-header">
+          <span class="col-label">{{ label }}</span>
+          <span class="col-count" id="count-{{ status }}">0</span>
+        </div>
+        <div class="kanban-cards" id="col-{{ status }}">
+          <!-- populated by JS -->
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </aside>
+</div>
+
+<!-- ADD CHANNEL MODAL -->
+<div class="modal-overlay" id="addChannelModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3>New Channel</h3>
+      <button class="modal-close" id="closeAddChannel">✕</button>
+    </div>
+    <div class="modal-form">
+      <div class="field">
+        <label>Channel name</label>
+        <input type="text" id="newChannelName" placeholder="e.g. design-reviews" />
+      </div>
+      <button class="btn-primary w-full" id="createChannelBtn">Create Channel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="addTaskModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3>Add Task</h3>
+      <button class="modal-close" id="closeAddTask">✕</button>
+    </div>
+    <div class="modal-form">
+      <div class="field">
+        <label>Title</label>
+        <input type="text" id="newTaskTitle" placeholder="Task title" />
+      </div>
+      <div class="field">
+        <label>Priority</label>
+        <select id="newTaskPriority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+          <option value="critical">Critical</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="newTaskStatus">
+          <option value="todo">To Do</option>
+          <option value="inprogress">In Progress</option>
+          <option value="review">In Review</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <button class="btn-primary w-full" id="createTaskBtn">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const WORKSPACE_SLUG = "{{ workspace.slug }}";
+  const CURRENT_USER = {
+    id: "{{ request.user.id }}",
+    name: "{{ request.user.get_display_name }}",
+    initials: "{{ request.user.get_initials }}",
+    color: "{{ request.user.avatar_color }}",
+  };
+  const CHANNELS = [
+    {% for ch in channels %}
+    { id: "{{ ch.id }}", name: "{{ ch.name }}" }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const CSRF_TOKEN = "{{ csrf_token }}";
+</script>
+<script src="{% static 'js/workspace.js' %}"></script>
+</body>
+</html>

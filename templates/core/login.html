@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncSphere — Login</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="auth-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-mark">
+          <span>S</span>
+        </div>
+        <span class="logo-text">SyncSphere</span>
+      </div>
+      <h1 class="auth-heading">Welcome back</h1>
+      <p class="auth-sub">Sign in to your workspace</p>
+      {% if messages %}
+        {% for message in messages %}
+        <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <form method="POST" class="auth-form">
+        {% csrf_token %}
+        <div class="field">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="yourusername" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="auth-btn">Sign In <span>→</span></button>
+      </form>
+      <p class="auth-footer">Don't have an account? <a href="{% url 'register' %}">Create one</a></p>
+    </div>
+  </div>
+</body>
+</html>
